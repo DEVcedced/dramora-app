@@ -224,34 +224,5 @@ private fun AuthScreen(
 
 @Composable
 private fun HomeScreen(onSignOut: () -> Unit) {
-    Column(
-        modifier = Modifier.fillMaxSize().background(Night).padding(24.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text("DRAMORA", color = MainText, fontSize = 27.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
-                Text("WHERE EVERY STORY COMES ALIVE.", color = Pink, fontSize = 9.sp, letterSpacing = 1.5.sp)
-            }
-            TextButton(onClick = onSignOut) { Text("SIGN OUT", color = Muted) }
-        }
-        Spacer(Modifier.height(36.dp))
-        Text("Your next story starts here.", color = MainText, fontSize = 27.sp, fontWeight = FontWeight.Bold)
-        Text("Discover dramas, follow every episode, and keep your favorites close.", color = Muted, modifier = Modifier.padding(top = 10.dp))
-        Spacer(Modifier.height(24.dp))
-        Box(
-            modifier = Modifier.fillMaxWidth().height(190.dp).background(
-                Brush.linearGradient(listOf(Violet, Color(0xFF3A1D4D), Panel)),
-                RoundedCornerShape(22.dp)
-            ).padding(20.dp),
-            contentAlignment = Alignment.BottomStart
-        ) {
-            Column {
-                Text("THE DRAMORA EXPERIENCE", color = Color.White.copy(alpha = 0.75f), fontSize = 10.sp, letterSpacing = 1.5.sp)
-                Text("Stories worth staying up for.", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            }
-        }
-        Spacer(Modifier.height(28.dp))
-        Text("COMING INTO FOCUS", color = Pink, fontSize = 11.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
-        Text("The catalog connection is the next milestone. Your account is authenticated with Supabase.", color = Muted, modifier = Modifier.padding(top = 10.dp))
-    }
+    com.dramora.app.ui.CatalogScreen(onSignOut = onSignOut)
 }
