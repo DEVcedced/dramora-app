@@ -15,7 +15,6 @@ import {
   Play,
   Search,
   Sparkles,
-  Tv,
   X
 } from "lucide-react";
 
@@ -28,7 +27,6 @@ type Drama = {
   episodes: number;
   description: string;
   image: string;
-  progress?: number;
   badge?: string;
 };
 
