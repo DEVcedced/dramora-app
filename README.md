@@ -84,7 +84,7 @@ npm run start
 
 The repository contains a responsive Next.js App Router frontend with Supabase passwordless authentication, a published drama catalog loaded from Postgres, genre filters, title search, persistent per-user watchlists, and episode listings in the drama detail modal.
 
-The eight initial drama entries and their 116 episode metadata rows are seeded demonstration content, not licensed shows or playable media. Catalog and episode tables are publicly readable only when published; browser clients have no insert, update, or delete privileges. Content changes currently require trusted database administration through the Supabase Dashboard. There is no admin UI, licensed video source, playback URL, or AI recommendation service yet.
+The eight initial drama entries and their 116 episode metadata rows are seeded demonstration content, not licensed shows or playable media. Catalog and episode tables are publicly readable only when published; browser clients have no insert, update, or delete privileges. Content can now be managed through the private `/studio` Creator Studio. Video upload uses Cloudflare Stream direct creator uploads when server credentials are configured. Playback and AI recommendations are not yet integrated.
 
 
 ## Authentication and user library
@@ -98,3 +98,37 @@ The catalog uses stable text IDs and demonstration metadata. The watchlist is pe
 ## Supabase setup
 
 Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL` plus `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from your Supabase project. Never commit `.env.local` or a Supabase secret key. The repository includes browser/server Supabase clients, Next.js session-refresh middleware, and SQL migrations for per-user watchlists/playback progress plus the published drama and episode catalog. The catalog migration is `supabase/migrations/20261206130723_drama_catalog_and_episodes.sql`. The live project already has these migrations applied. Keep migration files in version control when changing the schema.
+
+
+## Private Creator Studio
+
+The private dashboard is available at `/studio`. Access is enforced server-side and through database RLS using `public.admin_users`; signing in alone does not grant administrator access.
+
+1. Create or sign in to your owner account at `/auth`.
+2. In the Supabase SQL Editor, add that authenticated account to the admin allowlist using its verified email:
+
+```sql
+insert into public.admin_users (user_id)
+select id from auth.users
+where lower(email) = lower('YOUR_VERIFIED_EMAIL')
+on conflict (user_id) do nothing;
+```
+
+3. Sign out and sign back in, then open `/studio`.
+
+Do not expose or grant browser access to Supabase secret keys. The webhook uses the server-only `SUPABASE_SECRET_KEY`.
+
+### Cloudflare Stream configuration
+
+Set these server environment variables in your hosting provider:
+
+```dotenv
+CLOUDFLARE_ACCOUNT_ID=
+CLOUDFLARE_STREAM_API_TOKEN=
+CLOUDFLARE_STREAM_WEBHOOK_SECRET=
+SUPABASE_SECRET_KEY=
+```
+
+The Cloudflare API token needs Stream video create permissions for the target account. Configure the Stream webhook URL as `https://YOUR_DOMAIN/api/webhooks/cloudflare-stream` and use the webhook secret Cloudflare provides. The upload route creates a one-time direct upload URL; the browser never receives the API token. The webhook verifies the signature before marking media ready.
+
+The Studio currently supports drama drafts, episode drafts, direct video upload, processing status, and publishing gates. Episodes can be published only after a verified Stream webhook marks their video ready; a drama can be published only after at least one episode is published. Signed playback URLs and the public player are a separate integration step.
