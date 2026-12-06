@@ -84,4 +84,9 @@ npm run start
 
 The repository now contains a responsive Next.js App Router frontend with a cinematic landing page, sample drama catalog, genre filters, title search, watchlist interactions, continue-watching preview, and drama detail modal.
 
-The current catalog is demonstration data. Authentication, persistent user profiles, a licensed streaming catalog, real video playback, backend APIs, and AI recommendations are not connected yet. Watchlist state currently lives in browser memory and resets when the page reloads.
+The current catalog is demonstration data. Supabase SSR client setup and a private user-library database migration are now scaffolded. The database migration has not been applied to a live project yet. Authentication UI, a licensed streaming catalog, real video playback, and AI recommendations are not connected yet. The watchlist UI still uses in-memory demo state until it is wired to the authenticated user.
+
+
+## Supabase setup
+
+Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL` plus `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from your Supabase project. Never commit `.env.local` or a Supabase secret key. The repository includes browser/server Supabase clients, Next.js session-refresh middleware, and `supabase/migrations/20261206000100_user_library.sql` for per-user watchlists and playback progress. Apply the migration only after connecting the intended Supabase project.
