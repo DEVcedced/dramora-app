@@ -84,7 +84,7 @@ npm run start
 
 The repository contains a responsive Next.js App Router frontend with Supabase passwordless authentication, a published drama catalog loaded from Postgres, genre filters, title search, persistent per-user watchlists, and episode listings in the drama detail modal.
 
-The eight initial drama entries and their 116 episode metadata rows are seeded demonstration content, not licensed shows or playable media. Catalog and episode tables are publicly readable only when published; browser clients have no insert, update, or delete privileges. Content can now be managed through the private `/studio` Creator Studio. Video upload uses Cloudflare Stream direct creator uploads when server credentials are configured. Playback and AI recommendations are not yet integrated.
+The eight initial drama entries and their 116 episode metadata rows are seeded demonstration content, not licensed shows or playable media. Catalog and episode tables expose published rows publicly; RLS restricts draft visibility and content writes to allowlisted administrators. Content can now be managed through the private `/studio` Creator Studio. Video upload uses Cloudflare Stream direct creator uploads when server credentials are configured. Playback and AI recommendations are not yet integrated.
 
 
 ## Authentication and user library
