@@ -60,3 +60,28 @@ The initial product should prioritize:
 ## Important
 
 DRAMORA is an independent product concept. Do not use Netflix logos, trademarks, copyrighted artwork, or unlicensed video content. Obtain appropriate distribution rights for every title before publishing it.
+
+
+## Run locally
+
+Requirements: Node.js 20.9 or newer and npm.
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:3000.
+
+Production build:
+
+```bash
+npm run build
+npm run start
+```
+
+## Current implementation
+
+The repository now contains a responsive Next.js App Router frontend with a cinematic landing page, sample drama catalog, genre filters, title search, watchlist interactions, continue-watching preview, and drama detail modal.
+
+The current catalog is demonstration data. Authentication, persistent user profiles, a licensed streaming catalog, real video playback, backend APIs, and AI recommendations are not connected yet. Watchlist state currently lives in browser memory and resets when the page reloads.
