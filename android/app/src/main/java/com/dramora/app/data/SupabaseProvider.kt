@@ -4,6 +4,7 @@ import com.dramora.app.BuildConfig
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.auth
+import io.github.jan.supabase.postgrest.Postgrest
 
 object SupabaseProvider {
     val isConfigured: Boolean
@@ -19,6 +20,7 @@ object SupabaseProvider {
             supabaseKey = BuildConfig.SUPABASE_PUBLISHABLE_KEY
         ) {
             install(Auth)
+            install(Postgrest)
         }
     }
 }
