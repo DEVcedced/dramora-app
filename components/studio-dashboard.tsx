@@ -37,7 +37,6 @@ function makeId(value: string) {
 }
 
 export default function StudioDashboard({ email }: { email: string }) {
-  const supabase = useMemo(() => createClient(), []);
   const [dramas, setDramas] = useState<Drama[]>([]);
   const [episodes, setEpisodes] = useState<Episode[]>([]);
   const [media, setMedia] = useState<Media[]>([]);
@@ -59,6 +58,7 @@ export default function StudioDashboard({ email }: { email: string }) {
   const [uploadProgress, setUploadProgress] = useState(0);
 
   async function loadData() {
+    const supabase = createClient();
     setLoading(true);
     setError("");
     const [dramaResult, episodeResult, mediaResult] = await Promise.all([
@@ -86,6 +86,7 @@ export default function StudioDashboard({ email }: { email: string }) {
 
   async function createDrama(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const supabase = createClient();
     setBusy(true); setError(""); setNotice("");
     const slug = slugify(dramaTitle);
     if (!slug || !posterUrl.trim()) {
@@ -110,6 +111,7 @@ export default function StudioDashboard({ email }: { email: string }) {
 
   async function createEpisode(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const supabase = createClient();
     setBusy(true); setError(""); setNotice("");
     const parent = dramas.find((drama) => drama.id === episodeDramaId);
     if (!parent || !episodeTitle.trim()) {
@@ -135,6 +137,7 @@ export default function StudioDashboard({ email }: { email: string }) {
   }
 
   async function togglePublish(drama: Drama) {
+    const supabase = createClient();
     setBusy(true); setError(""); setNotice("");
     if (!drama.is_published && !episodes.some((episode) => episode.drama_id === drama.id && episode.is_published)) {
       setError("Publish at least one processed episode before publishing this drama.");
@@ -149,6 +152,7 @@ export default function StudioDashboard({ email }: { email: string }) {
   }
 
   async function toggleEpisodePublish(episode: Episode) {
+    const supabase = createClient();
     setBusy(true); setError(""); setNotice("");
     if (!episode.is_published && !media.some((item) => item.episode_id === episode.id && item.status === "ready")) {
       setError("This episode cannot be published until its Cloudflare video has finished processing.");
