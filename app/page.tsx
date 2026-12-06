@@ -170,7 +170,6 @@ export default function HomePage() {
   const [query, setQuery] = useState("");
   const [savedIds, setSavedIds] = useState<number[]>([]);
   const [userId, setUserId] = useState<string | null>(null);
-  const [watchlistLoading, setWatchlistLoading] = useState(true);
 
   useEffect(() => {
     const supabase = createClient();
@@ -181,11 +180,9 @@ export default function HomePage() {
       setUserId(nextUserId);
       if (!nextUserId) {
         setSavedIds([]);
-        setWatchlistLoading(false);
         return;
       }
 
-      setWatchlistLoading(true);
       const { data, error } = await supabase
         .from("watchlist")
         .select("drama_id")
@@ -197,7 +194,6 @@ export default function HomePage() {
       } else {
         setSavedIds((data ?? []).map((row) => Number(row.drama_id)).filter(Number.isSafeInteger));
       }
-      setWatchlistLoading(false);
     }
 
     supabase.auth.getUser().then(({ data }) => loadWatchlist(data.user?.id ?? null));
