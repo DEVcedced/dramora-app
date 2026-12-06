@@ -167,7 +167,7 @@ export default function HomePage() {
       const matchesWatchlist = !watchlistOnly || savedIds.includes(drama.id);
       return matchesCategory && matchesQuery && matchesWatchlist;
     });
-  }, [activeCategory, query, savedIds, watchlistOnly]);
+  }, [activeCategory, dramas, query, savedIds, watchlistOnly]);
 
   const toggleSaved = async (id: string) => {
     if (!userId) {
