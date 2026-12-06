@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 import AuthControl from "@/components/auth-control";
 import {
   Bookmark,
@@ -168,6 +169,47 @@ export default function HomePage() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [query, setQuery] = useState("");
   const [savedIds, setSavedIds] = useState<number[]>([]);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [watchlistLoading, setWatchlistLoading] = useState(true);
+
+  useEffect(() => {
+    const supabase = createClient();
+    let active = true;
+
+    async function loadWatchlist(nextUserId: string | null) {
+      if (!active) return;
+      setUserId(nextUserId);
+      if (!nextUserId) {
+        setSavedIds([]);
+        setWatchlistLoading(false);
+        return;
+      }
+
+      setWatchlistLoading(true);
+      const { data, error } = await supabase
+        .from("watchlist")
+        .select("drama_id")
+        .eq("user_id", nextUserId);
+
+      if (!active) return;
+      if (error) {
+        console.error("Unable to load DRAMORA watchlist:", error.message);
+      } else {
+        setSavedIds((data ?? []).map((row) => Number(row.drama_id)).filter(Number.isSafeInteger));
+      }
+      setWatchlistLoading(false);
+    }
+
+    supabase.auth.getUser().then(({ data }) => loadWatchlist(data.user?.id ?? null));
+    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
+      void loadWatchlist(session?.user?.id ?? null);
+    });
+
+    return () => {
+      active = false;
+      authListener.subscription.unsubscribe();
+    };
+  }, []);
   const [selectedDrama, setSelectedDrama] = useState<Drama | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [watchlistOnly, setWatchlistOnly] = useState(false);
@@ -184,9 +226,27 @@ export default function HomePage() {
     });
   }, [activeCategory, query, savedIds, watchlistOnly]);
 
-  const toggleSaved = (id: number) => {
+  const toggleSaved = async (id: number) => {
+    if (!userId) {
+      window.location.assign("/auth");
+      return;
+    }
+
+    const supabase = createClient();
+    const isSaved = savedIds.includes(id);
+    const request = isSaved
+      ? supabase.from("watchlist").delete().eq("user_id", userId).eq("drama_id", String(id))
+      : supabase.from("watchlist").insert({ user_id: userId, drama_id: String(id) });
+
+    const { error } = await request;
+    if (error) {
+      console.error("Unable to update DRAMORA watchlist:", error.message);
+      window.alert("Your watchlist could not be updated. Please try again.");
+      return;
+    }
+
     setSavedIds((current) =>
-      current.includes(id) ? current.filter((savedId) => savedId !== id) : [...current, id]
+      isSaved ? current.filter((savedId) => savedId !== id) : [...current, id]
     );
   };
 
