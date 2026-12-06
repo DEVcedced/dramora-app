@@ -34,7 +34,7 @@ export default function AuthControl() {
 
   return (
     <div className="account-control">
-      <button className="profile-button" aria-label="Account menu" title={user.email ?? "Account"} onClick={() => void signOut()}>
+      <button className="profile-button" aria-label="Account menu" aria-expanded="false" title={user.email ?? "Account"}>
         <UserRound size={16} />
       </button>
       <button className="account-signout" onClick={() => void signOut()}><LogOut size={14} /> Sign out</button>
