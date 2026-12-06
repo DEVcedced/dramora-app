@@ -28,8 +28,6 @@ type Episode = {
 };
 type Media = { episode_id: string; cloudflare_video_uid: string; status: string };
 
-const supabase = createClient();
-
 function slugify(value: string) {
   return value.toLowerCase().trim().normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 100);
@@ -39,6 +37,7 @@ function makeId(value: string) {
 }
 
 export default function StudioDashboard({ email }: { email: string }) {
+  const supabase = useMemo(() => createClient(), []);
   const [dramas, setDramas] = useState<Drama[]>([]);
   const [episodes, setEpisodes] = useState<Episode[]>([]);
   const [media, setMedia] = useState<Media[]>([]);
