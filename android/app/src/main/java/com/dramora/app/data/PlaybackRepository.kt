@@ -5,11 +5,11 @@ import io.ktor.client.engine.android.Android
 import io.ktor.client.request.post
 import io.ktor.client.request.header
 import io.ktor.client.request.setBody
-import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import io.github.jan.supabase.auth.auth
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -57,7 +57,7 @@ class PlaybackRepository {
             }
             PlaybackInfo(
                 playbackUrl = playbackUrl,
-                expiresInSeconds = json.optInt("expiresInSeconds", 3600)
+                expiresInSeconds = json?.optInt("expiresInSeconds", 3600) ?: 3600
             )
         } finally {
             connection.disconnect()
