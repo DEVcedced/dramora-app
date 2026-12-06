@@ -5,17 +5,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -65,12 +61,27 @@ fun CatalogScreen(
             Text("${selected.genre}  •  ${selected.releaseYear}  •  ★ ${selected.rating}", color = CatalogMuted, modifier = Modifier.padding(top = 6.dp))
             Text(selected.synopsis, color = CatalogMuted, modifier = Modifier.padding(top = 14.dp, bottom = 18.dp))
             Text("EPISODES", color = CatalogPink, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+
+            state.playbackUrl?.let { playbackUrl ->
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                    Text("NOW PLAYING", color = CatalogPink, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    TextButton(onClick = viewModel::closePlayer) { Text("CLOSE PLAYER", color = CatalogMuted) }
+                }
+                DramoraVideoPlayer(playbackUrl = playbackUrl)
+            }
+            if (state.isStartingPlayback) {
+                PlaybackLoading()
+            }
+            state.playbackError?.let { error ->
+                Text(error, color = CatalogPink, fontSize = 12.sp, modifier = Modifier.padding(vertical = 8.dp))
+            }
+
             when {
                 state.isLoading -> CircularProgressIndicator(color = CatalogPink, modifier = Modifier.padding(24.dp))
                 state.episodes.isEmpty() -> Text("No published episodes are available yet.", color = CatalogMuted, modifier = Modifier.padding(top = 14.dp))
                 else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(state.episodes, key = { it.id }) { episode ->
-                        EpisodeRow(episode)
+                        EpisodeRow(episode, onPlay = { viewModel.playEpisode(episode) })
                     }
                 }
             }
@@ -120,7 +131,7 @@ private fun DramaRow(drama: DramaDto, onClick: () -> Unit) {
 }
 
 @Composable
-private fun EpisodeRow(episode: EpisodeDto) {
+private fun EpisodeRow(episode: EpisodeDto, onPlay: () -> Unit) {
     Column(
         modifier = Modifier.fillMaxWidth()
             .background(CatalogPanel, RoundedCornerShape(12.dp))
@@ -131,6 +142,9 @@ private fun EpisodeRow(episode: EpisodeDto) {
         Text(episode.synopsis, color = CatalogMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 5.dp))
         episode.durationSeconds?.let {
             Text("${it / 60} min", color = CatalogMuted, fontSize = 10.sp, modifier = Modifier.padding(top = 6.dp))
+        }
+        TextButton(onClick = onPlay, modifier = Modifier.padding(top = 4.dp)) {
+            Text("PLAY EPISODE  ▶", color = CatalogPink, fontWeight = FontWeight.Bold)
         }
     }
 }
