@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 
 export const runtime = "nodejs";
 
@@ -48,7 +48,15 @@ export async function POST(request: Request) {
       ? "error"
       : "uploaded";
 
-  const supabase = await createClient();
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const secretKey = process.env.SUPABASE_SECRET_KEY;
+  if (!supabaseUrl || !secretKey) {
+    console.error("Supabase server secret is missing; Stream webhook cannot update media.");
+    return NextResponse.json({ error: "Webhook database access is not configured." }, { status: 503 });
+  }
+  const supabase = createSupabaseClient(supabaseUrl, secretKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
   const { error } = await supabase
     .from("episode_media")
     .update({ status: state })
