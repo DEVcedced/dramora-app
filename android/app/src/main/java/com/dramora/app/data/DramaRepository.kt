@@ -36,9 +36,9 @@ class DramaRepository {
         SupabaseProvider.client.from("dramas")
             .select {
                 filter { eq("is_published", true) }
-                order("is_featured", Order.DESCENDING)
-                order("title", Order.ASCENDING)
-                limit(100)
+                order(column = "is_featured", order = Order.DESCENDING)
+                order(column = "title", order = Order.ASCENDING)
+                limit(count = 100)
             }
             .decodeList()
 
@@ -49,9 +49,9 @@ class DramaRepository {
                     eq("drama_id", dramaId)
                     eq("is_published", true)
                 }
-                order("season_number", Order.ASCENDING)
-                order("episode_number", Order.ASCENDING)
-                limit(300)
+                order(column = "season_number", order = Order.ASCENDING)
+                order(column = "episode_number", order = Order.ASCENDING)
+                limit(count = 300)
             }
             .decodeList()
 }
