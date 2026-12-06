@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import AuthControl from "@/components/auth-control";
 import {
   Bookmark,
   Check,
@@ -211,7 +212,7 @@ export default function HomePage() {
             <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search dramas..." aria-label="Search dramas" />
             {query && <button onClick={() => setQuery("")} aria-label="Clear search"><X size={15} /></button>}
           </label>
-          <button className="profile-button" aria-label="Profile menu">D</button>
+          <AuthControl />
           <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close menu" : "Open menu"}>
             {menuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
