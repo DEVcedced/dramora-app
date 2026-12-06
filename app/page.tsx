@@ -265,7 +265,7 @@ export default function HomePage() {
             <button className="primary-button" onClick={() => { const featured = dramas.find((drama) => drama.badge === "TRENDING") ?? dramas[0]; if (featured) setSelectedDrama(featured); }} disabled={catalogLoading || dramas.length === 0}><Play size={17} fill="currentColor" /> Explore series</button>
             <button className="secondary-button" onClick={() => toggleSaved("1")}>
               {savedIds.includes("1") ? <Check size={17} /> : <Bookmark size={17} />}
-              {savedIds.includes(1) ? "In My List" : "My List"}
+              {savedIds.includes("1") ? "In My List" : "My List"}
             </button>
           </div>
         </div>
@@ -344,8 +344,8 @@ export default function HomePage() {
                 )) : <p className="modal-note">No published episodes are available yet.</p>}
               </div>
               <div className="modal-actions">
-                <button className="primary-button" onClick={() => window.alert("Video playback will be connected when a licensed video catalog is configured.")}>
-                  <Play size={16} fill="currentColor" /> Play trailer
+                <button className="primary-button" disabled title="A licensed video source has not been configured">
+                  <Play size={16} fill="currentColor" /> Playback unavailable
                 </button>
                 <button className="secondary-button" onClick={() => toggleSaved(selectedDrama.id)}>
                   {savedIds.includes(selectedDrama.id) ? <Check size={16} /> : <Bookmark size={16} />}
