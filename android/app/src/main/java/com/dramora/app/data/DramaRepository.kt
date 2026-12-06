@@ -17,7 +17,8 @@ data class DramaDto(
     @SerialName("poster_url") val posterUrl: String,
     @SerialName("backdrop_url") val backdropUrl: String? = null,
     val badge: String? = null,
-    @SerialName("is_featured") val isFeatured: Boolean
+    @SerialName("is_featured") val isFeatured: Boolean,
+    @SerialName("is_published") val isPublished: Boolean = false
 )
 
 @Serializable
