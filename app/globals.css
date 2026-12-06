@@ -207,3 +207,13 @@ main { overflow: hidden; min-height: 100vh; }
 .account-signout { position: absolute; top: 42px; right: 0; z-index: 20; display: none; align-items: center; gap: 7px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 6px; color: var(--text); background: #1d1b29; font-size: 11px; white-space: nowrap; cursor: pointer; }
 .account-control:focus-within .account-signout, .account-control:hover .account-signout { display: inline-flex; }
 @media (max-width: 640px) { .auth-card { padding: 30px 24px; } .auth-card h1 { font-size: 30px; } .auth-back { top: 22px; } }
+
+
+.episode-list { margin-top: 23px; border-top: 1px solid var(--line); }
+.episode-list-heading { display: flex; align-items: center; justify-content: space-between; padding: 15px 0 9px; color: #f1edf8; font-size: 12px; }
+.episode-list-heading span { color: #8f899c; font-size: 10px; }
+.episode-row { min-height: 42px; display: grid; grid-template-columns: 82px minmax(0,1fr) auto; align-items: center; gap: 10px; border-top: 1px solid rgba(255,255,255,.055); }
+.episode-number, .episode-duration { color: #9691a1; font-size: 10px; }
+.episode-name { overflow: hidden; color: #e5e0ed; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.primary-button:disabled { cursor: not-allowed; opacity: .55; transform: none; }
+@media (max-width: 640px) { .episode-row { grid-template-columns: 70px minmax(0,1fr) auto; gap: 7px; } .episode-number, .episode-duration { font-size: 9px; } }
