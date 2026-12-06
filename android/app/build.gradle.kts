@@ -7,6 +7,7 @@ plugins {
 
 val supabaseUrl = providers.gradleProperty("DRAMORA_SUPABASE_URL").orElse("").get()
 val supabasePublishableKey = providers.gradleProperty("DRAMORA_SUPABASE_PUBLISHABLE_KEY").orElse("").get()
+val apiBaseUrl = providers.gradleProperty("DRAMORA_API_BASE_URL").orElse("").get()
 
 fun String.asBuildConfigLiteral(): String =
     "\"" + replace("\\", "\\\\").replace("\"", "\\\"") + "\""
@@ -23,6 +24,7 @@ android {
         versionName = "1.0.0"
         buildConfigField("String", "SUPABASE_URL", supabaseUrl.asBuildConfigLiteral())
         buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", supabasePublishableKey.asBuildConfigLiteral())
+        buildConfigField("String", "DRAMORA_API_BASE_URL", apiBaseUrl.asBuildConfigLiteral())
     }
 
     buildFeatures {
@@ -61,5 +63,7 @@ dependencies {
     implementation("io.github.jan-tennert.supabase:postgrest-kt:3.2.6")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.0")
     implementation("io.ktor:ktor-client-android:3.1.1")
+    implementation("androidx.media3:media3-exoplayer:1.6.0")
+    implementation("androidx.media3:media3-ui:1.6.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
