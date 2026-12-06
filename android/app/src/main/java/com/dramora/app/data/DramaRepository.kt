@@ -1,5 +1,7 @@
 package com.dramora.app.data
 
+import io.github.jan.supabase.postgrest.from
+import io.github.jan.supabase.postgrest.query.Order
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -34,8 +36,8 @@ class DramaRepository {
         SupabaseProvider.client.from("dramas")
             .select {
                 filter { eq("is_published", true) }
-                order("is_featured", io.github.jan.supabase.postgrest.query.Order.DESCENDING)
-                order("title", io.github.jan.supabase.postgrest.query.Order.ASCENDING)
+                order("is_featured", Order.DESCENDING)
+                order("title", Order.ASCENDING)
                 limit(100)
             }
             .decodeList()
@@ -47,8 +49,8 @@ class DramaRepository {
                     eq("drama_id", dramaId)
                     eq("is_published", true)
                 }
-                order("season_number", io.github.jan.supabase.postgrest.query.Order.ASCENDING)
-                order("episode_number", io.github.jan.supabase.postgrest.query.Order.ASCENDING)
+                order("season_number", Order.ASCENDING)
+                order("episode_number", Order.ASCENDING)
                 limit(300)
             }
             .decodeList()
