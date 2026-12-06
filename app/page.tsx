@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 
 type Drama = {
-  id: number;
+  id: string;
   title: string;
   genre: string;
   year: number;
@@ -31,93 +31,6 @@ type Drama = {
   progress?: number;
   badge?: string;
 };
-
-const dramas: Drama[] = [
-  {
-    id: 1,
-    title: "The Last Promise",
-    genre: "Romance",
-    year: 2026,
-    rating: "9.2",
-    episodes: 16,
-    description: "Two strangers make a promise that changes the course of both their lives. Some vows are impossible to forget.",
-    image: "https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1000&q=85",
-    progress: 68,
-    badge: "TRENDING"
-  },
-  {
-    id: 2,
-    title: "Shadows Between Us",
-    genre: "Mystery",
-    year: 2026,
-    rating: "9.0",
-    episodes: 12,
-    description: "A quiet town hides a secret, and every answer opens another dangerous question.",
-    image: "https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=800&q=85",
-    badge: "NEW EPISODES"
-  },
-  {
-    id: 3,
-    title: "Velvet Lies",
-    genre: "Thriller",
-    year: 2025,
-    rating: "8.8",
-    episodes: 20,
-    description: "Behind a perfect family portrait is a story no one wants told.",
-    image: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=800&q=85"
-  },
-  {
-    id: 4,
-    title: "After the Rain",
-    genre: "Romance",
-    year: 2026,
-    rating: "8.9",
-    episodes: 10,
-    description: "A second chance at love arrives when neither of them is looking for it.",
-    image: "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=800&q=85",
-    badge: "DRAMORA ORIGINAL"
-  },
-  {
-    id: 5,
-    title: "Kingdom of Ash",
-    genre: "Fantasy",
-    year: 2025,
-    rating: "9.4",
-    episodes: 24,
-    description: "An exiled heir returns to a kingdom where magic has a price.",
-    image: "https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=800&q=85"
-  },
-  {
-    id: 6,
-    title: "One More Summer",
-    genre: "Slice of Life",
-    year: 2026,
-    rating: "8.7",
-    episodes: 8,
-    description: "Old friends, unfinished conversations, and one summer to make things right.",
-    image: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=800&q=85"
-  },
-  {
-    id: 7,
-    title: "The Silent Witness",
-    genre: "Mystery",
-    year: 2025,
-    rating: "9.1",
-    episodes: 14,
-    description: "A journalist follows a story that powerful people tried to bury.",
-    image: "https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=800&q=85"
-  },
-  {
-    id: 8,
-    title: "Parallel Hearts",
-    genre: "Sci-Fi",
-    year: 2026,
-    rating: "8.6",
-    episodes: 12,
-    description: "Across two timelines, two people keep finding each other.",
-    image: "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=800&q=85"
-  }
-];
 
 const categories = ["All", "Romance", "Mystery", "Thriller", "Fantasy", "Slice of Life", "Sci-Fi"];
 
@@ -168,8 +81,45 @@ function PosterCard({
 export default function HomePage() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [query, setQuery] = useState("");
-  const [savedIds, setSavedIds] = useState<number[]>([]);
+  const [dramas, setDramas] = useState<Drama[]>([]);
+  const [catalogLoading, setCatalogLoading] = useState(true);
+  const [catalogError, setCatalogError] = useState("");
+  const [savedIds, setSavedIds] = useState<string[]>([]);
   const [userId, setUserId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    async function loadCatalog() {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from("dramas")
+        .select("id,title,genre,release_year,rating,episode_count,synopsis,poster_url,badge,is_featured")
+        .eq("is_published", true)
+        .order("is_featured", { ascending: false })
+        .order("created_at", { ascending: false });
+
+      if (!active) return;
+      if (error) {
+        console.error("Unable to load DRAMORA catalog:", error.message);
+        setCatalogError("The drama catalog could not be loaded. Please refresh to try again.");
+      } else {
+        setDramas((data ?? []).map((row) => ({
+          id: row.id,
+          title: row.title,
+          genre: row.genre,
+          year: row.release_year,
+          rating: Number(row.rating).toFixed(1),
+          episodes: row.episode_count,
+          description: row.synopsis,
+          image: row.poster_url,
+          badge: row.badge ?? undefined
+        })));
+      }
+      setCatalogLoading(false);
+    }
+    void loadCatalog();
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     const supabase = createClient();
@@ -192,7 +142,7 @@ export default function HomePage() {
       if (error) {
         console.error("Unable to load DRAMORA watchlist:", error.message);
       } else {
-        setSavedIds((data ?? []).map((row) => Number(row.drama_id)).filter(Number.isSafeInteger));
+        setSavedIds((data ?? []).map((row) => row.drama_id));
       }
     }
 
@@ -207,6 +157,8 @@ export default function HomePage() {
     };
   }, []);
   const [selectedDrama, setSelectedDrama] = useState<Drama | null>(null);
+  const [episodes, setEpisodes] = useState<{ id: string; season_number: number; episode_number: number; title: string; duration_seconds: number | null }[]>([]);
+  const [episodesLoading, setEpisodesLoading] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [watchlistOnly, setWatchlistOnly] = useState(false);
 
@@ -222,7 +174,7 @@ export default function HomePage() {
     });
   }, [activeCategory, query, savedIds, watchlistOnly]);
 
-  const toggleSaved = async (id: number) => {
+  const toggleSaved = async (id: string) => {
     if (!userId) {
       window.location.assign("/auth");
       return;
@@ -245,6 +197,35 @@ export default function HomePage() {
       isSaved ? current.filter((savedId) => savedId !== id) : [...current, id]
     );
   };
+
+  useEffect(() => {
+    let active = true;
+    async function loadEpisodes() {
+      if (!selectedDrama) {
+        setEpisodes([]);
+        return;
+      }
+      setEpisodesLoading(true);
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from("episodes")
+        .select("id,season_number,episode_number,title,duration_seconds")
+        .eq("drama_id", selectedDrama.id)
+        .eq("is_published", true)
+        .order("season_number", { ascending: true })
+        .order("episode_number", { ascending: true });
+      if (!active) return;
+      if (error) {
+        console.error("Unable to load episode list:", error.message);
+        setEpisodes([]);
+      } else {
+        setEpisodes(data ?? []);
+      }
+      setEpisodesLoading(false);
+    }
+    void loadEpisodes();
+    return () => { active = false; };
+  }, [selectedDrama]);
 
   const closeModal = () => setSelectedDrama(null);
 
@@ -284,11 +265,11 @@ export default function HomePage() {
           <p className="hero-description">
             Step into unforgettable worlds, complex characters, and stories that stay with you long after the credits roll.
           </p>
-          <div className="hero-meta"><span>2026</span><span className="meta-dot" /><span>Drama · Romance</span><span className="meta-dot" /><span>16 Episodes</span><span className="rating">★ 9.2</span></div>
+          <div className="hero-meta"><span>2026</span><span className="meta-dot" /><span>Drama · Romance</span><span className="meta-dot" /><span>Explore the catalog</span></div>
           <div className="hero-actions">
-            <button className="primary-button" onClick={() => setSelectedDrama(dramas[0])}><Play size={17} fill="currentColor" /> Explore series</button>
-            <button className="secondary-button" onClick={() => toggleSaved(1)}>
-              {savedIds.includes(1) ? <Check size={17} /> : <Bookmark size={17} />}
+            <button className="primary-button" onClick={() => { const featured = dramas.find((drama) => drama.badge === "TRENDING") ?? dramas[0]; if (featured) setSelectedDrama(featured); }} disabled={catalogLoading || dramas.length === 0}><Play size={17} fill="currentColor" /> Explore series</button>
+            <button className="secondary-button" onClick={() => toggleSaved("1")}>
+              {savedIds.includes("1") ? <Check size={17} /> : <Bookmark size={17} />}
               {savedIds.includes(1) ? "In My List" : "My List"}
             </button>
           </div>
@@ -321,7 +302,11 @@ export default function HomePage() {
           ))}
         </div>
 
-        {filteredDramas.length > 0 ? (
+        {catalogLoading ? (
+          <div className="empty-state"><p>Loading drama catalog…</p></div>
+        ) : catalogError ? (
+          <div className="empty-state"><p role="alert">{catalogError}</p></div>
+        ) : filteredDramas.length > 0 ? (
           <div className="poster-grid">
             {filteredDramas.map((drama) => (
               <PosterCard key={drama.id} drama={drama} saved={savedIds.includes(drama.id)} onSave={toggleSaved} onSelect={setSelectedDrama} />
@@ -335,30 +320,6 @@ export default function HomePage() {
             <button className="secondary-button" onClick={() => { setQuery(""); setActiveCategory("All"); setWatchlistOnly(false); }}>Reset filters</button>
           </div>
         )}
-      </section>
-
-      <section className="continue-section">
-        <div className="section-heading compact-heading">
-          <div>
-            <p className="section-kicker"><Tv size={14} /> PICK UP WHERE YOU LEFT OFF</p>
-            <h2>Continue watching</h2>
-          </div>
-          <span className="demo-label">DEMO CONTENT</span>
-        </div>
-        <div className="continue-grid">
-          {dramas.filter((drama) => drama.progress).map((drama) => (
-            <button className="continue-card" key={drama.id} onClick={() => setSelectedDrama(drama)}>
-              <span className="continue-image" style={{ backgroundImage: `linear-gradient(90deg, rgba(8,8,14,.25), rgba(8,8,14,.05)), url("${drama.image}")` }}>
-                <span className="continue-play"><Play size={16} fill="currentColor" /></span>
-              </span>
-              <span className="continue-copy">
-                <strong>{drama.title}</strong>
-                <small>Episode 5 of {drama.episodes}</small>
-                <span className="progress-track"><span style={{ width: `${drama.progress}%` }} /></span>
-              </span>
-            </button>
-          ))}
-        </div>
       </section>
 
       <footer className="footer">
@@ -377,6 +338,16 @@ export default function HomePage() {
               <h2 id="modal-title">{selectedDrama.title}</h2>
               <div className="modal-meta">{selectedDrama.year} <span>·</span> {selectedDrama.genre} <span>·</span> {selectedDrama.episodes} episodes <span>·</span> ★ {selectedDrama.rating}</div>
               <p className="modal-description">{selectedDrama.description}</p>
+              <div className="episode-list">
+                <div className="episode-list-heading"><strong>Episodes</strong><span>{episodes.length} available</span></div>
+                {episodesLoading ? <p className="modal-note">Loading episodes…</p> : episodes.length ? episodes.map((episode) => (
+                  <div className="episode-row" key={episode.id}>
+                    <span className="episode-number">S{episode.season_number} · E{episode.episode_number}</span>
+                    <span className="episode-name">{episode.title}</span>
+                    <span className="episode-duration">{episode.duration_seconds ? Math.round(episode.duration_seconds / 60) + " min" : "Not rated"}</span>
+                  </div>
+                )) : <p className="modal-note">No published episodes are available yet.</p>}
+              </div>
               <div className="modal-actions">
                 <button className="primary-button" onClick={() => window.alert("Video playback will be connected when a licensed video catalog is configured.")}>
                   <Play size={16} fill="currentColor" /> Play trailer
