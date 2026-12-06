@@ -186,3 +186,24 @@ main { overflow: hidden; min-height: 100vh; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+
+.auth-page { min-height: 100vh; position: relative; display: grid; place-items: center; padding: 80px 22px 40px; background: radial-gradient(ellipse at 50% 25%, rgba(116,75,178,.22), transparent 48%), var(--bg); }
+.auth-back { position: absolute; top: 28px; left: max(22px, 7.2%); display: inline-flex; align-items: center; gap: 9px; color: #c5bfd1; font-size: 12px; }
+.auth-card { width: min(440px, 100%); padding: 42px; border: 1px solid var(--line); border-radius: 14px; background: rgba(21,20,30,.92); box-shadow: 0 24px 90px rgba(0,0,0,.35); }
+.auth-brand-mark { width: 44px; height: 44px; display: grid; place-items: center; margin-bottom: 28px; border-radius: 12px; background: linear-gradient(135deg,#8757e9,#e879f9); }
+.auth-card h1 { margin: 0; font-family: "Playfair Display",serif; font-size: 34px; font-weight: 500; }
+.auth-description { margin: 12px 0 26px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+.auth-form { display: flex; flex-direction: column; gap: 11px; }
+.auth-form label { color: #e9e5f0; font-size: 11px; font-weight: 600; }
+.auth-input-wrap { min-height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 13px; border: 1px solid rgba(255,255,255,.15); border-radius: 6px; color: #a9a2b5; background: rgba(255,255,255,.045); }
+.auth-input-wrap:focus-within { border-color: #9a70ff; }
+.auth-input-wrap input { width: 100%; min-width: 0; border: 0; outline: 0; color: white; background: transparent; font-size: 13px; }
+.auth-submit { width: 100%; margin-top: 8px; }
+.auth-submit:disabled { cursor: wait; opacity: .65; }
+.auth-error { margin: 4px 0; color: #fda4af; font-size: 11px; line-height: 1.5; }
+.auth-footnote { margin: 22px 0 0; color: #817b8d; font-size: 10px; line-height: 1.6; text-align: center; }
+.account-control { position: relative; display: flex; align-items: center; }
+.account-signout { position: absolute; top: 42px; right: 0; z-index: 20; display: none; align-items: center; gap: 7px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 6px; color: var(--text); background: #1d1b29; font-size: 11px; white-space: nowrap; cursor: pointer; }
+.account-control:focus-within .account-signout, .account-control:hover .account-signout { display: inline-flex; }
+@media (max-width: 640px) { .auth-card { padding: 30px 24px; } .auth-card h1 { font-size: 30px; } .auth-back { top: 22px; } }
