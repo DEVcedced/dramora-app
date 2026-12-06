@@ -126,6 +126,8 @@ export default function StudioDashboard({ email }: { email: string }) {
     });
     if (insertError) setError(insertError.message);
     else {
+      const { count } = await supabase.from("episodes").select("id", { count: "exact", head: true }).eq("drama_id", parent.id);
+      await supabase.from("dramas").update({ episode_count: count ?? parent.episode_count + 1 }).eq("id", parent.id);
       setNotice("Episode created as a draft.");
       setEpisodeTitle("");
       await loadData();
@@ -135,10 +137,29 @@ export default function StudioDashboard({ email }: { email: string }) {
 
   async function togglePublish(drama: Drama) {
     setBusy(true); setError(""); setNotice("");
+    if (!drama.is_published && !episodes.some((episode) => episode.drama_id === drama.id && episode.is_published)) {
+      setError("Publish at least one processed episode before publishing this drama.");
+      setBusy(false);
+      return;
+    }
     const { error: updateError } = await supabase.from("dramas")
       .update({ is_published: !drama.is_published }).eq("id", drama.id);
     if (updateError) setError(updateError.message);
     else { setNotice(drama.is_published ? "Drama unpublished." : "Drama published."); await loadData(); }
+    setBusy(false);
+  }
+
+  async function toggleEpisodePublish(episode: Episode) {
+    setBusy(true); setError(""); setNotice("");
+    if (!episode.is_published && !media.some((item) => item.episode_id === episode.id && item.status === "ready")) {
+      setError("This episode cannot be published until its Cloudflare video has finished processing.");
+      setBusy(false);
+      return;
+    }
+    const { error: updateError } = await supabase.from("episodes")
+      .update({ is_published: !episode.is_published }).eq("id", episode.id);
+    if (updateError) setError(updateError.message);
+    else { setNotice(episode.is_published ? "Episode unpublished." : "Episode published."); await loadData(); }
     setBusy(false);
   }
 
@@ -158,7 +179,7 @@ export default function StudioDashboard({ email }: { email: string }) {
       const tokenResponse = await fetch("/api/studio/uploads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ episodeId: uploadEpisodeId, maxDurationSeconds: 86400 }),
+        body: JSON.stringify({ episodeId: uploadEpisodeId, maxDurationSeconds: 7200 }),
       });
       const tokenData = await tokenResponse.json();
       if (!tokenResponse.ok) throw new Error(tokenData.error ?? "Could not create upload.");
@@ -259,7 +280,16 @@ export default function StudioDashboard({ email }: { email: string }) {
         </section>
 
         <section className="studio-panel">
-          <div className="studio-panel-title"><Film size={18} /><div><h2>Your catalog</h2><p>Review drafts and publish completed titles.</p></div></div>
+          <div className="studio-panel-title"><Video size={18} /><div><h2>Episode publishing</h2><p>Only processed videos can be published.</p></div></div>
+          {loading ? <p className="studio-empty">Loading episodes…</p> : episodes.length === 0 ? <p className="studio-empty">Create an episode to begin.</p> : <div className="studio-drama-list">{episodes.map((episode) => {
+            const parent = dramas.find((drama) => drama.id === episode.drama_id);
+            const videoReady = media.some((item) => item.episode_id === episode.id && item.status === "ready");
+            return <article key={episode.id} className="studio-drama-row studio-episode-row"><div className="studio-episode-icon"><Video size={17} /></div><div className="studio-drama-copy"><strong>{parent?.title ?? "Drama"} · S{episode.season_number} E{episode.episode_number}</strong><span>{episode.title} · {videoReady ? "Video processed" : "Video not ready"}</span></div><span className={`studio-status ${episode.is_published ? "studio-status-ready" : "studio-status-draft"}`}>{episode.is_published ? "published" : videoReady ? "ready" : "draft"}</span><button className="studio-publish" onClick={() => void toggleEpisodePublish(episode)} disabled={busy || (!episode.is_published && !videoReady)}>{episode.is_published ? "Unpublish" : "Publish"}</button></article>;
+          })}</div>}
+        </section>
+
+        <section className="studio-panel">
+          <div className="studio-panel-title"><Film size={18} /><div><h2>Your catalog</h2><p>Publish dramas after at least one episode is ready.</p></div></div>
           {loading ? <p className="studio-empty">Loading catalog…</p> : dramas.length === 0 ? <p className="studio-empty">No dramas created yet.</p> : <div className="studio-drama-list">{dramas.map((drama) => <article key={drama.id} className="studio-drama-row"><div className="studio-poster" style={{ backgroundImage: `url("${drama.poster_url}")` }} /><div className="studio-drama-copy"><strong>{drama.title}</strong><span>{drama.genre} · {drama.release_year} · {episodes.filter((ep) => ep.drama_id === drama.id).length} episodes</span></div><span className={`studio-status ${drama.is_published ? "studio-status-ready" : "studio-status-draft"}`}>{drama.is_published ? "published" : "draft"}</span><button className="studio-publish" onClick={() => void togglePublish(drama)} disabled={busy}>{drama.is_published ? "Unpublish" : "Publish"}</button></article>)}</div>}
         </section>
         <p className="studio-footnote">Publishing a drama exposes only its published metadata. Video playback remains unavailable until Stream processing, signed playback, and the player are configured.</p>
