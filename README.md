@@ -1,0 +1,62 @@
+# DRAMORA
+
+**Where Every Story Comes Alive.**
+
+DRAMORA is an AI-powered drama streaming platform concept focused on making serialized stories easy to discover, personalize, and enjoy.
+
+## Brand identity
+
+- **Product name:** DRAMORA
+- **Repository:** `dramora-app`
+- **Positioning:** AI-powered drama and entertainment streaming
+- **Tagline:** Where Every Story Comes Alive.
+- **Brand personality:** Cinematic, modern, immersive, and accessible
+
+## Visual direction
+
+Use a dark cinematic interface that feels premium without copying Netflix or another streaming service.
+
+| Token | Value | Usage |
+|---|---|---|
+| Background | `#09090F` | Main app background |
+| Surface | `#171522` | Cards and navigation surfaces |
+| Primary | `#8B5CF6` | Primary actions and highlights |
+| Accent | `#E879F9` | Secondary highlights |
+| Text | `#F8FAFC` | Primary text |
+| Muted text | `#A1A1AA` | Supporting text |
+
+Use a distinctive DRAMORA wordmark and an original play/story emblem. Keep the app icon legible at small sizes.
+
+## Product direction
+
+The initial product should prioritize:
+
+1. A polished home screen with featured dramas and curated collections.
+2. Search and genre/category discovery.
+3. Drama detail pages with synopsis, cast, episodes, and metadata.
+4. A reliable video player with resume progress and watch history.
+5. User accounts, favorites, and continue-watching.
+6. AI-assisted recommendations based on viewing preferences, with clear user controls.
+
+## Recommended implementation principles
+
+- Separate presentation, domain logic, and data access.
+- Keep authentication and content authorization on the server.
+- Store video assets in a dedicated streaming/CDN pipeline; do not serve large video files directly from the app server.
+- Keep AI provider keys on the backend and validate all model-generated output.
+- Track playback progress server-side when signed-in users expect cross-device continuity.
+- Add accessibility, loading, empty, and error states from the start.
+
+## Suggested delivery sequence
+
+- [ ] Define the target platforms and technology stack.
+- [ ] Build the responsive design system and navigation shell.
+- [ ] Implement catalog, search, and drama detail screens using sample data.
+- [ ] Add authentication and persistent user libraries.
+- [ ] Integrate a licensed video catalog and playback pipeline.
+- [ ] Add AI recommendations after the core discovery and playback flows are reliable.
+- [ ] Add automated tests, analytics, monitoring, and production deployment.
+
+## Important
+
+DRAMORA is an independent product concept. Do not use Netflix logos, trademarks, copyrighted artwork, or unlicensed video content. Obtain appropriate distribution rights for every title before publishing it.
