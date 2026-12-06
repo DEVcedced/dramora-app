@@ -55,9 +55,6 @@ function PosterCard({
       >
         {drama.badge && <span className="poster-badge">{drama.badge}</span>}
         <span className="poster-play"><Play size={17} fill="currentColor" /></span>
-        {typeof drama.progress === "number" && (
-          <span className="progress-track"><span style={{ width: `${drama.progress}%` }} /></span>
-        )}
       </button>
       <div className="poster-info">
         <div className="poster-title-row">
