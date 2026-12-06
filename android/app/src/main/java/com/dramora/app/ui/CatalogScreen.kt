@@ -17,6 +17,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -39,6 +42,12 @@ fun CatalogScreen(
     viewModel: CatalogViewModel = viewModel()
 ) {
     val state by viewModel.state.collectAsState()
+    var studioOpen by remember { mutableStateOf(false) }
+
+    if (studioOpen) {
+        StudioScreen(onBack = { studioOpen = false })
+        return
+    }
 
     Column(
         modifier = Modifier.fillMaxSize().background(CatalogNight).padding(horizontal = 20.dp)
@@ -51,6 +60,7 @@ fun CatalogScreen(
                 Text("DRAMORA", color = CatalogText, fontSize = 26.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
                 Text("WHERE EVERY STORY COMES ALIVE.", color = CatalogPink, fontSize = 9.sp, letterSpacing = 1.4.sp)
             }
+            TextButton(onClick = { studioOpen = true }) { Text("STUDIO", color = CatalogPink) }
             TextButton(onClick = onSignOut) { Text("SIGN OUT", color = CatalogMuted) }
         }
 
