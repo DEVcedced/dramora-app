@@ -43,7 +43,7 @@ function PosterCard({
 }: {
   drama: Drama;
   saved: boolean;
-  onSave: (id: number) => void;
+  onSave: (id: string) => void;
   onSelect: (drama: Drama) => void;
   compact?: boolean;
 }) {
