@@ -2,6 +2,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("org.jetbrains.kotlin.plugin.serialization")
 }
 
 val supabaseUrl = providers.gradleProperty("DRAMORA_SUPABASE_URL").orElse("").get()
@@ -57,6 +58,8 @@ dependencies {
     implementation("androidx.navigation:navigation-compose:2.8.8")
     implementation("io.github.jan-tennert.supabase:supabase-kt:3.2.6")
     implementation("io.github.jan-tennert.supabase:auth-kt:3.2.6")
+    implementation("io.github.jan-tennert.supabase:postgrest-kt:3.2.6")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.0")
     implementation("io.ktor:ktor-client-android:3.1.1")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
