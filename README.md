@@ -82,9 +82,9 @@ npm run start
 
 ## Current implementation
 
-The repository now contains a responsive Next.js App Router frontend with a cinematic landing page, sample drama catalog, genre filters, title search, watchlist interactions, continue-watching preview, and drama detail modal.
+The repository contains a responsive Next.js App Router frontend with Supabase passwordless authentication, a published drama catalog loaded from Postgres, genre filters, title search, persistent per-user watchlists, and episode listings in the drama detail modal.
 
-The current catalog is demonstration data. Supabase SSR client setup and a private user-library database migration are now scaffolded. The database migration has not been applied to a live project yet. Authentication UI, a licensed streaming catalog, real video playback, and AI recommendations are not connected yet. The watchlist UI still uses in-memory demo state until it is wired to the authenticated user.
+The eight initial drama entries and their 116 episode metadata rows are seeded demonstration content, not licensed shows or playable media. Catalog and episode tables are publicly readable only when published; browser clients have no insert, update, or delete privileges. Content changes currently require trusted database administration through the Supabase Dashboard. There is no admin UI, licensed video source, playback URL, or AI recommendation service yet.
 
 
 ## Authentication and user library
@@ -93,8 +93,8 @@ The app uses Supabase passwordless email authentication. The sign-in page is ava
 
 In Supabase Dashboard, open **Authentication → URL Configuration** and add the local callback URL `http://localhost:3000/auth/callback` to the redirect URL allow list. Add the production callback URL after deploying the site. Configure the project Site URL to the production app origin.
 
-The current catalog uses demo drama metadata and numeric demo IDs. The watchlist is persistent per authenticated user. Playback progress storage exists in the database, but actual video playback and progress reporting are not implemented until a licensed video source/player is connected.
+The catalog uses stable text IDs and demonstration metadata. The watchlist is persistent per authenticated user and references existing catalog records. Playback progress storage is present, but actual video playback and progress reporting are not implemented until a licensed video provider is configured.
 
 ## Supabase setup
 
-Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL` plus `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from your Supabase project. Never commit `.env.local` or a Supabase secret key. The repository includes browser/server Supabase clients, Next.js session-refresh middleware, and `supabase/migrations/20261206000100_user_library.sql` for per-user watchlists and playback progress. Apply the migration only after connecting the intended Supabase project.
+Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL` plus `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from your Supabase project. Never commit `.env.local` or a Supabase secret key. The repository includes browser/server Supabase clients, Next.js session-refresh middleware, and SQL migrations for per-user watchlists/playback progress plus the published drama and episode catalog. The catalog migration is `supabase/migrations/20261206150000_drama_catalog_and_episodes.sql`. The live project already has these migrations applied. Keep migration files in version control when changing the schema.
